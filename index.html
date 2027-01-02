@@ -275,6 +275,7 @@ h3{font-size:17px;margin:0 0 8px;font-weight:600}
 
 <div id="micPill" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/></svg><div id="micLvl"><div></div></div><span class="muted">Erkannt:</span><span id="micNote">–</span></div>
 <div class="dlg" id="micDlg" hidden><div class="card"><h3 id="micDlgT">Mikrofon</h3><div id="micDlgB"></div><div style="text-align:right;margin-top:14px"><button class="btn" id="micDlgClose">Verstanden</button></div></div></div>
+<script src="practice.js"></script>
 <script>
 const GL={g:'M434 2Q464 -103 464 -170Q464 -223 427.0 -257.0Q390 -291 337 -291Q287 -291 250.0 -261.5Q213 -232 213 -190Q213 -160 233.5 -133.5Q254 -107 283.5 -107.0Q313 -107 331.5 -128.5Q350 -150 350 -178Q350 -240 280 -240Q298 -268 338 -268Q353 -268 368.5 -263.5Q384 -259 401.0 -248.0Q418 -237 428.5 -213.5Q439 -190 439 -157Q439 -136 411 -6Q389 -12 356 -12Q259 -12 189.5 60.0Q120 132 120 232Q120 267 131.5 303.0Q143 339 157.5 366.5Q172 394 200.5 428.5Q229 463 248.5 483.5Q268 504 303 539Q280 621 280 689Q280 779 313.0 839.5Q346 900 379 900Q389 900 401.5 887.0Q414 874 426.0 851.0Q438 828 446.5 790.5Q455 753 455 710Q455 551 342 447L368 329Q384 332 397 332Q458 332 500.0 282.5Q542 233 542 162Q542 44 434 2ZM426 746Q426 801 394 801Q358 801 333.0 748.0Q308 695 308 630Q308 588 321 557Q359 580 392.5 639.5Q426 699 426 746ZM498 128Q498 183 466.0 216.0Q434 249 383 249L428 23Q498 52 498 128ZM407 17 361 247Q334 241 311.5 214.0Q289 187 289 158Q289 143 295.0 128.5Q301 114 309.5 104.0Q318 94 327.0 86.0Q336 78 342.0 74.5Q348 71 348 71L340 66Q307 75 277.5 106.0Q248 137 248 184Q248 231 277.5 270.5Q307 310 343 323L325 430Q168 299 168 177Q168 104 223.0 55.0Q278 6 348 6Q365 6 407 17Z',f:'M564 704Q582 704 594.5 691.0Q607 678 607.0 661.0Q607 644 593.0 631.0Q579 618 563 618Q521 618 521 663Q521 681 534.0 692.5Q547 704 564 704ZM607 469Q607 450 594.0 437.0Q581 424 564 424Q521 424 521 469Q521 485 533.5 498.0Q546 511 564.0 511.0Q582 511 594.5 497.0Q607 483 607 469ZM285 757Q366 757 421.0 701.5Q476 646 476 569Q476 531 465.5 495.0Q455 459 432.0 426.5Q409 394 386.0 367.0Q363 340 326.0 313.0Q289 286 264.0 267.5Q239 249 196.5 226.0Q154 203 135.5 193.5Q117 184 80 166L75 182Q76 183 102.0 200.0Q128 217 144.0 227.5Q160 238 191.5 263.0Q223 288 244.0 309.5Q265 331 291.5 363.5Q318 396 334.0 427.0Q350 458 361.5 498.0Q373 538 373 578Q373 735 262 735Q225 735 199.0 725.5Q173 716 161.5 702.0Q150 688 145.0 677.5Q140 667 140 659Q140 644 160 644Q168 644 179.0 647.5Q190 651 194 651Q221 651 239.0 634.0Q257 617 257 592Q257 563 235.0 544.0Q213 525 183 525Q144 525 119.0 548.0Q94 571 94 607Q94 673 150.5 715.0Q207 757 285 757Z',sharp:'M365 24 319 6V-193L275 -209V-10L138 -63V-262L94 -279V-80L50 -96V0L94 17V262L50 245V341L94 358V589L138 606V376L275 429V659L319 675V446L365 464V366L319 348V104L365 122ZM275 88V332L138 279V34Z',flat:'M222 441Q275 441 302.0 408.0Q329 375 329 317Q329 273 299.5 234.0Q270 195 192.5 117.0Q115 39 56 -34V783L99 802V402Q148 441 222 441ZM232 308Q232 373 183 373Q159 373 134.5 358.5Q110 344 99 319V87Q159 155 195.5 214.5Q232 274 232 308Z',natural:'M324 -273 280 -290V3L56 -87V656L99 675V344L324 433ZM280 93V328L99 254V19Z'};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -290,6 +291,38 @@ let ST=freshST();
 function load(){try{const r=JSON.parse(localStorage.getItem('notenfaenger.v1')||'null');if(r){Object.assign(S,r.S||{});if(r.ST){['note','chord','challenge','line','theory','days'].forEach(k=>{if(r.ST[k])ST[k]=Object.assign(ST[k],r.ST[k])});['iv','key','ear'].forEach(k=>ST.theory[k]=Object.assign({best:0,total:0,first:0},ST.theory[k]||{}))}}}catch(e){}}
 function save(){try{localStorage.setItem('notenfaenger.v1',JSON.stringify({S,ST}))}catch(e){}}
 load();
+
+// Independent practice-time measurement. No audio or key contents are exported.
+const practiceClock=window.NotenfaengerPractice?.tracker(
+  {getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},
+  ()=>crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),
+  {date:()=>new Date(),tick:()=>performance.now()}
+);
+document.addEventListener('visibilitychange',()=>practiceClock?.pause());
+window.addEventListener('pagehide',()=>practiceClock?.pause());
+window.addEventListener('blur',()=>practiceClock?.pause());
+
+function exportPractice(){
+  if(!practiceClock)return;
+  const blob=new Blob([JSON.stringify(practiceClock.snapshot(),null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='notenfaenger-uebungszeit.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function sendPractice(){
+  if(!practiceClock)return;
+  const field=$('#lifeOsUrl'),status=$('#practiceStatus');
+  try{
+    const base=new URL(field.value.trim());
+    if(!['http:','https:'].includes(base.protocol)||base.username||base.password||base.search||base.hash)throw new Error('address');
+    base.pathname=base.pathname.replace(/\/?$/,'/');
+    const target=new URL('aktivitaeten/notenfaenger',base);
+    target.hash='practice='+encodeURIComponent(JSON.stringify(practiceClock.snapshot(30)));
+    try{localStorage.setItem('notenfaenger.lifeos.url',base.href)}catch(e){}
+    // Top-level navigation means the public app never needs access to a private API.
+    // The local app asks for confirmation before import.
+    const a=document.createElement('a');a.href=target.href;a.target='_blank';a.rel='noopener noreferrer';a.click();
+    status.textContent='LIFE OS in einem neuen Tab geöffnet. Dort den Import bestätigen. Die Daten bleiben hier gespeichert.';
+  }catch(e){status.textContent='Bitte die vollständige LIFE-OS-Adresse im Heimnetz eintragen.'}
+}
 
 /* ---------- Namen ---------- */
 const letterName=l=>l===6?(S.naming==='H'?'H':'B'):LET[l];
@@ -673,7 +706,16 @@ function renderStats(){
   const fC=k=>{const [q,l,a,inv,c]=k.split(':');return `${keyName(+l,+a,q==='min')}, ${INV[+inv]} <span class="muted">(${c==='t'?'Violin':'Bass'})</span>`};
   const CH=ST.challenge;
   const today=ST.days[dayKey(new Date())]||{c:0,w:0},sk=streakInfo(),wk=last7();
-  $('#view-stats').innerHTML=`<h2 class="sec">Tagesziel und Übungsserie</h2>
+  $('#view-stats').innerHTML=`<h2 class="sec">Übungszeit</h2>
+  <div class="card pad">
+    <div class="val">${Math.floor((practiceClock?.todaySeconds()||0)/60)} Min. heute</div>
+    <p class="muted" style="font-size:13px">Geschätzte aktive Lernzeit zwischen Antworten. Pausen über einer Minute und Zeit im Hintergrund zählen nicht. Frühere Übungszeiten werden nicht rückwirkend geschätzt.</p>
+    <label for="lifeOsUrl" class="muted" style="font-size:13px">LIFE-OS-Adresse (einmalig im Heimnetz eintragen)</label>
+    <input id="lifeOsUrl" type="url" autocomplete="off" placeholder="http://dein-nas:port" style="width:100%;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit">
+    <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn primary" id="practiceSend">An LIFE OS übertragen</button><button class="btn" id="practiceExport">JSON exportieren</button></div>
+    <p id="practiceStatus" role="status" class="muted" style="font-size:13px">Die Übertragung umfasst die letzten 30 erfassten Tage. Der Dateiexport umfasst bis zu 400 Tage. Keine Zugangsdaten oder Audio-Aufnahmen werden übertragen.</p>
+  </div>
+  <h2 class="sec" style="margin-top:22px">Tagesziel und Übungsserie</h2>
   <div class="stats"><div class="card stat"><div class="muted">Heute richtig</div><div class="val">${today.c} / ${S.goal}</div></div><div class="card stat"><div class="muted">Aktuelle Serie</div><div class="val">${sk.cur} ${sk.cur===1?'Tag':'Tage'}</div></div><div class="card stat"><div class="muted">Längste Serie</div><div class="val">${sk.best} ${sk.best===1?'Tag':'Tage'}</div></div><div class="card stat"><div class="muted">Treffsicherheit (7 Tage)</div><div class="val">${wk}</div></div></div>
   <div class="card pad chart"><h3>Richtige Antworten – letzte 30 Tage</h3>${historyChart()}<div class="legend"><span><i style="background:var(--ok)"></i>Tagesziel erreicht</span><span><i style="background:var(--accent)"></i>geübt</span><span>gestrichelt: Tagesziel</span></div></div>
   <h2 class="sec" style="margin-top:22px">Notenzeile und Theorie</h2>
@@ -690,7 +732,10 @@ function renderStats(){
   <h2 class="sec" style="margin-top:22px">Pick the Chord</h2>
   <div class="stats"><div class="card stat"><div class="muted">Bester Lauf</div><div class="val">${ST.chord.best}</div></div><div class="card stat"><div class="muted">Geübt</div><div class="val">${ST.chord.total}</div></div><div class="card stat"><div class="muted">Beim 1. Versuch richtig</div><div class="val">${pct(ST.chord.first,ST.chord.total)}</div></div></div>
   <div style="margin-top:8px" id="resetBox"><button class="btn danger" id="resetBtn">Statistik zurücksetzen</button></div>
-  <p class="muted" style="font-size:13px">Dein Fortschritt wird nur in diesem Browser auf diesem Gerät gespeichert.</p>`;
+  <p class="muted" style="font-size:13px">Dein Fortschritt wird in diesem Browser gespeichert. Die Lernzeit bleibt beim Zurücksetzen der Spielstatistik erhalten; eine Übertragung an LIFE OS geschieht nur auf deinen Klick.</p>`;
+  try{$('#lifeOsUrl').value=localStorage.getItem('notenfaenger.lifeos.url')||''}catch(e){}
+  $('#practiceSend').onclick=sendPractice;$('#practiceExport').onclick=exportPractice;
+  if(!practiceClock?.storageAvailable())$('#practiceStatus').textContent='Lokale Speicherung ist blockiert. Exportiere die Daten, bevor du den Tab schließt.';
   $('#resetBtn').onclick=()=>{$('#resetBox').innerHTML='<span style="margin-right:10px">Wirklich alles löschen?</span><button class="btn danger" id="resetYes">Ja, zurücksetzen</button> <button class="btn" id="resetNo">Abbrechen</button>';
     $('#resetYes').onclick=()=>{ST=freshST();updGoal();N.streak=0;C.streak=0;save();updScores();renderStats()};$('#resetNo').onclick=renderStats};
 }
@@ -718,6 +763,7 @@ $('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').hidden=true};
 let curView='notes',helpPanel='circle';
 const HASH={notes:'noten',line:'notenzeile',challenge:'challenge',theory:'theorie',help:'lernhilfen',stats:'statistik'};
 function show(v,push=true){
+  if(v!==curView)practiceClock?.pause();
   curView=v;$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
   ['notes','line','challenge','theory','help','stats'].forEach(x=>$('#view-'+x).hidden=x!==v);if(v==='theory')renderTheory();
   if(v!=='challenge'&&G.running)quitGame();if(v==='challenge'&&!G.running)showChStart();
@@ -971,6 +1017,7 @@ $$('#lenSeg button').forEach(b=>b.onclick=()=>{S.lineLen=b.dataset.n;save();newL
 const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const metDay=k=>{const r=ST.days[k];return!!r&&r.c>=(r.g||+S.goal)};
 function daily(ok){
+  if(!document.hidden)practiceClock?.answer();
   const k=dayKey(new Date()),r=ST.days[k]||(ST.days[k]={c:0,w:0,g:+S.goal}),before=r.c;r.g=+S.goal;
   if(ok)r.c++;else r.w++;
   if(ok&&before<r.g&&r.c>=r.g)setTimeout(()=>{toast('Tagesziel erreicht – stark!');$('#goalChip').animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:500})},400);
